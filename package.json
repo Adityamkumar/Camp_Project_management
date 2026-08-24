@@ -1,0 +1,23 @@
+{
+  "name": "BaseCamp_project_nodejs",
+  "version": "1.0.0",
+  "description": "A Project Management Tool",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.22.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "devDependencies": {
+    "prettier": "3.9.6"
+  }
+}
