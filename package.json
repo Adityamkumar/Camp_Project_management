@@ -4,7 +4,8 @@
   "description": "A Project Management Tool",
   "main": "index.js",
   "scripts": {
-    "dev": "node index.js"
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
   },
   "keywords": [],
   "author": "",
@@ -19,5 +20,10 @@
   "type": "module",
   "devDependencies": {
     "prettier": "3.9.6"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
   }
 }
