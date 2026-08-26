@@ -18,4 +18,11 @@ app.get('/', (req, res) => {
   res.send('Welcome to Base Camp🏕️');
 });
 
+
+import healthRouter from './routes/healthCheck.router.js'
+
+app.use('/api/v1/healthcheck', healthRouter)
+
+
+
 export default app
