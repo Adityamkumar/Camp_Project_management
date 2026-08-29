@@ -6,6 +6,7 @@ const app = express();
 app.use(express.json({limit: '16kb'}))
 app.use(express.urlencoded({extended: true, limit: '16kb'}))
 app.use(express.static("public"))
+app.use(cookieParser())
 
 app.use(cors({
     origin:process.env.CORS_ORIGIN?.split(',') || "http://localhost:5173",
@@ -20,8 +21,11 @@ app.get('/', (req, res) => {
 
 
 import healthRouter from './routes/healthCheck.router.js'
+import authRouter from './routes/auth.router.js'
+import cookieParser from 'cookie-parser';
 
 app.use('/api/v1/healthcheck', healthRouter)
+app.use('/api/v1/auth', authRouter)
 
 
 
