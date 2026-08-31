@@ -24,3 +24,17 @@ export const userRegisterValidator = () => {
   ];
 };
 
+export const userLoginValidator = () => {
+  return [
+    body("email")
+      .notEmpty()
+      .withMessage("Email is Required")
+      .isEmail()
+      .withMessage("Email is Invalid"),
+
+    body("password")
+      .trim()
+      .notEmpty()
+      .withMessage("Password is Required"),
+  ];
+};
