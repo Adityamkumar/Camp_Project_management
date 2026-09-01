@@ -2,6 +2,7 @@ import { User } from "../models/user.models.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import crypto from 'node:crypto'
 import {
   emailVerificationMailgenContent,
   forgotPasswordMailgenContent,
@@ -286,7 +287,7 @@ export const forgotPasswordRequest = asyncHandler(async (req, res) => {
   const { unHashedToken, hashedToken, tokenExpiry } =
     user.generateTemporaryToken();
 
-  user.forgotPasswordExpiry = hashedToken;
+  user.forgotPasswordToken= hashedToken;
   user.forgotPasswordExpiry = tokenExpiry;
 
   await user.save({ validateBeforeSave: false });
@@ -314,7 +315,7 @@ export const resetForgotPassword = asyncHandler(async (req, res) => {
   const { resetToken } = req.params;
   const { newPassword } = req.body;
 
-  let hashedToken = crypto.hash("sha256").update(resetToken).digest("hex");
+  let hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex")
 
   const user = await User.findOne({
     forgotPasswordToken: hashedToken,
@@ -324,8 +325,8 @@ export const resetForgotPassword = asyncHandler(async (req, res) => {
      throw new ApiError(489, "Token is expired or Invalid")
   }
 
-  user.forgotPasswordExpiry = undefined
   user.forgotPasswordToken = undefined
+  user.forgotPasswordExpiry = undefined
 
   user.password = newPassword
 
