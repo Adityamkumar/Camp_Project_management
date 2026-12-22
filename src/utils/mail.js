@@ -77,8 +77,20 @@ const forgotPasswordMailgenContent = (username, passwordResetUrl) => {
   };
 };
 
+const projectInvitationMailgenContent = (username, projectName) => {
+  return {
+    body: {
+      name: username,
+      intro: `You have been added to the project "${projectName}".`,
+      outro:
+        "Need help, or have questions? Just reply to this email, we\'d love to help.",
+    },
+  };
+};
+
 export {
   emailVerificationMailgenContent,
   forgotPasswordMailgenContent,
+  projectInvitationMailgenContent,
   sendEmail,
 };

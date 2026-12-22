@@ -1,6 +1,6 @@
 export const UserRolesEnum = {
     ADMIN: 'admin',
-    PORJECT_ADMIN:'project_admin',
+    PROJECT_ADMIN: 'project_admin',
     MEMBER:'member'
 }
 

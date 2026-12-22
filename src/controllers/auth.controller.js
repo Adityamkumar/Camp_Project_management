@@ -12,7 +12,7 @@ import jwt from "jsonwebtoken";
 
 const options = {
   httpOnly: true,
-  secure: true,
+  secure: process.env.NODE_ENV === "production",
 };
 
 const generateAccessAndRefreshToken = async (userId) => {
@@ -64,7 +64,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     subject: "Please verify your email",
     mailgenContent: emailVerificationMailgenContent(
       user.username,
-      `${req.protocol}://${req.get("host")}/api/v1/users/verify-email/${unHashedToken}`,
+      `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
     ),
   });
 
@@ -183,7 +183,7 @@ export const verifyEmail = asyncHandler(async (req, res) => {
 
   await user.save({ validateBeforeSave: false });
 
-  return res.ststus(200).json(
+  return res.status(200).json(
     new ApiResponse(
       200,
       {
@@ -218,7 +218,7 @@ export const resendEmailVerification = asyncHandler(async (req, res) => {
     subject: "Please verify your email",
     mailgenContent: emailVerificationMailgenContent(
       user.username,
-      `${req.protocol}://${req.get("host")}/api/v1/users/verify-email/${unHashedToken}`,
+      `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
     ),
   });
 
@@ -235,10 +235,15 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Unauthorized access");
   }
 
-  let decodedToken = jwt.verify(
-    incomingRefreshToken,
-    process.env.REFRESH_TOKEN_SECRET,
-  );
+  let decodedToken;
+  try {
+    decodedToken = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET,
+    );
+  } catch (error) {
+    throw new ApiError(401, "Invalid or expired refresh token");
+  }
 
   const user = await User.findById(decodedToken._id);
 
@@ -306,6 +311,7 @@ export const forgotPasswordRequest = asyncHandler(async (req, res) => {
     .json(
       new ApiResponse(
         200,
+        {},
         "forgot password link has been sent to your email ID",
       ),
     );
@@ -322,7 +328,7 @@ export const resetForgotPassword = asyncHandler(async (req, res) => {
     forgotPasswordExpiry: {$gt: Date.now()}
   })
   if(!user){
-     throw new ApiError(489, "Token is expired or Invalid")
+     throw new ApiError(400, "Token is expired or Invalid")
   }
 
   user.forgotPasswordToken = undefined
@@ -341,7 +347,7 @@ export const resetForgotPassword = asyncHandler(async (req, res) => {
 export const changeCurrentPassword = asyncHandler(async(req, res)=>{
     const {oldPassword, newPassword} = req.body
 
-    if(!oldPassword && !newPassword){
+    if(!oldPassword || !newPassword){
        throw new ApiError(400, "Both fileds are required")
     }
 
